@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.0
 
 - New: first version. Internet speed tests against Speedtest.net servers with own asynchronous measurement (several parallel connections, warm-up not counted, in its own thread so Home Assistant stays responsive).
 - New: buttons "Test complete", "Test Ping", "Test Download", "Test Upload"; sensors Ping, Download, Upload (long-term statistics, server as attributes), Jitter (disabled at first), "Last test", "Test started"; binary sensor "Test running" (test, phase, last error); switch "Schedule active".
