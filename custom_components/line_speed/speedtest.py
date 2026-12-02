@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import asyncio
 import os
+import re
 import statistics
 import threading
 import time
@@ -36,7 +37,9 @@ CANDIDATES = 5
 WARMUP = 2.0
 DOWNLOAD_CONNECTIONS = 8
 UPLOAD_CONNECTIONS = 6
-UPLOAD_SIZE = 8 * 1024 * 1024
+UPLOAD_SIZE = 8 * 1024 * 1024  # largest body of one upload request
+UPLOAD_START = 256 * 1024  # first body; doubled while a request takes less than UPLOAD_GROW_BELOW
+UPLOAD_GROW_BELOW = 0.5
 UPLOAD_CHUNK = 256 * 1024
 MAX_ERRORS = 3
 
@@ -100,7 +103,10 @@ class Server:
 
 def new_session() -> aiohttp.ClientSession:
     return aiohttp.ClientSession(
-        headers={"User-Agent": USER_AGENT, "Cache-Control": "no-cache"},
+        # identity + no automatic decompression: count the bytes that really crossed the line
+        # (a compressed test file would otherwise count many times its size).
+        headers={"User-Agent": USER_AGENT, "Cache-Control": "no-cache", "Accept-Encoding": "identity"},
+        auto_decompress=False,
         timeout=aiohttp.ClientTimeout(total=None, sock_connect=10, sock_read=15),
         connector=aiohttp.TCPConnector(limit=0, ttl_dns_cache=300),
     )
@@ -259,6 +265,7 @@ async def measure_download(
 
 
 _PAYLOAD = os.urandom(UPLOAD_CHUNK)
+_SIZE_ANSWER = re.compile(rb"size=(\d+)")
 
 
 async def measure_upload(
@@ -271,42 +278,55 @@ async def measure_upload(
     stop: threading.Event | None = None,
     size: int | None = None,
 ) -> float:
-    """Upload speed in Mbit/s."""
+    """Upload speed in Mbit/s.
+
+    Only finished requests count, with the size the server confirms ("size=…"),
+    so bytes that are only buffered on this side never count. The body grows from
+    256 KB while requests are quick, so slow and fast lines both get several
+    finished requests in the measuring time.
+    """
     connections = connections or UPLOAD_CONNECTIONS
     warmup = WARMUP if warmup is None else warmup
-    size = size or UPLOAD_SIZE
+    largest = size or UPLOAD_SIZE
     prefix = b"content1="
 
-    async def body(counter: list[int], deadline: float) -> AsyncIterator[bytes]:
+    async def body(length: int) -> AsyncIterator[bytes]:
         yield prefix
-        left = size
+        left = length
         while left > 0:
             chunk = _PAYLOAD[: min(UPLOAD_CHUNK, left)]
             left -= len(chunk)
-            counter[0] += len(chunk)
             yield chunk
 
     async def worker(counter: list[int], deadline: float) -> None:
         errors = 0
+        length = min(UPLOAD_START, largest)
         while time.perf_counter() < deadline:
+            started = time.perf_counter()
             try:
                 async with session.post(
                     server.url,
                     params={"x": _nonce()},
-                    data=body(counter, deadline),
+                    data=body(length),
                     headers={
                         "Content-Type": "application/x-www-form-urlencoded",
-                        "Content-Length": str(len(prefix) + size),
+                        "Content-Length": str(len(prefix) + length),
                     },
                 ) as response:
                     response.raise_for_status()
-                    await response.read()
+                    answer = await response.read()
             except (aiohttp.ClientError, TimeoutError):
                 if time.perf_counter() >= deadline:
                     return
                 errors += 1
                 if errors >= MAX_ERRORS:
                     raise
+                continue
+            sent = len(prefix) + length
+            match = _SIZE_ANSWER.search(answer)
+            counter[0] += min(int(match.group(1)), sent) if match else sent
+            if time.perf_counter() - started < UPLOAD_GROW_BELOW:
+                length = min(length * 2, largest)
 
     return await _timed_transfer(worker, connections, duration, warmup, stop)
 

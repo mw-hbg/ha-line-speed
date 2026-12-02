@@ -36,6 +36,7 @@ class FakeServer:
 
     def __init__(self) -> None:
         self.uploaded = 0
+        self.encodings: list[str] = []
         self.fail = False
         self.port = 0
         self._loop = asyncio.new_event_loop()
@@ -56,6 +57,7 @@ class FakeServer:
         return web.Response(text="test=test")
 
     async def _download(self, request: web.Request) -> web.StreamResponse:
+        self.encodings.append(request.headers.get("Accept-Encoding", ""))
         response = web.StreamResponse()
         response.content_length = 64 * len(BLOCK)
         await response.prepare(request)
@@ -64,9 +66,11 @@ class FakeServer:
         return response
 
     async def _upload(self, request: web.Request) -> web.Response:
+        size = 0
         async for chunk in request.content.iter_any():
-            self.uploaded += len(chunk)
-        return web.Response(text="size=1")
+            size += len(chunk)
+        self.uploaded += size
+        return web.Response(text=f"size={size}")
 
     async def _servers(self, request: web.Request) -> web.Response:
         return web.json_response(self.server_list())

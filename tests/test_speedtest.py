@@ -46,6 +46,8 @@ def test_download_and_upload(fake_server: FakeServer):
     assert down > 1
     assert up > 1
     assert fake_server.uploaded > 0
+    # compressed test files would count many times their size
+    assert set(fake_server.encodings) == {"identity"}
 
 
 def test_run_test_all_with_automatic_server(fake_server: FakeServer, monkeypatch):

@@ -14,10 +14,36 @@ sys.modules["speedtest"] = speedtest
 spec.loader.exec_module(speedtest)
 
 
+async def diagnose(server) -> None:
+    """Show what the server answers – helps to spot compression or early answers."""
+    import aiohttp
+
+    for encoding in ("identity", "gzip, deflate"):
+        async with (
+            aiohttp.ClientSession(auto_decompress=False) as session,
+            session.get(f"{server.base}/random4000x4000.jpg", headers={"Accept-Encoding": encoding}) as response,
+        ):
+            raw = 0
+            while chunk := await response.content.readany():
+                raw += len(chunk)
+            print(
+                f"download ({encoding}): HTTP {response.status}, Content-Encoding"
+                f" {response.headers.get('Content-Encoding')}, Content-Length"
+                f" {response.headers.get('Content-Length')}, received {raw} bytes"
+            )
+    async with aiohttp.ClientSession() as session:
+        data = b"content1=" + b"x" * 1_000_000
+        async with session.post(server.url, data=data) as response:
+            print(f"upload 1 MB: HTTP {response.status}, answer {(await response.text())[:80]!r}")
+
+
 def main() -> int:
     duration = float(sys.argv[1]) if len(sys.argv) > 1 else 8.0
     servers = speedtest.list_servers_blocking(10)
     print(f"{len(servers)} servers, nearest: {servers[0].label} – {servers[0].url}")
+    import asyncio
+
+    asyncio.run(diagnose(servers[0]))
     for test in ("ping", "download", "upload", "all"):
         result = speedtest.run_test_blocking(test, None, duration, lambda phase: print(f"  phase: {phase}"))
         print(
