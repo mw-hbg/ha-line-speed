@@ -1,0 +1,54 @@
+{
+  "entity": {
+    "button": {
+      "test_all": {
+        "default": "mdi:speedometer"
+      },
+      "test_ping": {
+        "default": "mdi:timer-outline"
+      },
+      "test_download": {
+        "default": "mdi:download-network"
+      },
+      "test_upload": {
+        "default": "mdi:upload-network"
+      }
+    },
+    "sensor": {
+      "ping": {
+        "default": "mdi:timer-outline"
+      },
+      "download": {
+        "default": "mdi:download-network"
+      },
+      "upload": {
+        "default": "mdi:upload-network"
+      },
+      "jitter": {
+        "default": "mdi:sine-wave"
+      },
+      "last_test": {
+        "default": "mdi:clock-check-outline"
+      },
+      "test_started": {
+        "default": "mdi:clock-start"
+      }
+    },
+    "binary_sensor": {
+      "running": {
+        "default": "mdi:speedometer-slow",
+        "state": {
+          "on": "mdi:speedometer"
+        }
+      }
+    },
+    "switch": {
+      "schedule_active": {
+        "default": "mdi:calendar-clock",
+        "state": {
+          "off": "mdi:calendar-remove"
+        }
+      }
+    }
+  }
+}

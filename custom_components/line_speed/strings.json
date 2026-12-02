@@ -1,0 +1,207 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Line Speed",
+        "description": "Measures ping, download and upload of your internet connection against Speedtest.net servers. After adding, set the schedule under Configure."
+      }
+    },
+    "abort": {
+      "already_configured": "Line Speed is already set up."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Line Speed options",
+        "data": {
+          "schedule_mode": "Automatic tests",
+          "times": "Times",
+          "interval_hours": "Interval",
+          "start_time": "Start time",
+          "server_id": "Test server",
+          "duration": "Duration per direction"
+        },
+        "data_description": {
+          "schedule_mode": "Off, every few hours or at fixed times of day. Manual tests with the buttons always work.",
+          "times": "For \"At fixed times\": one or more times, e.g. 03:30, 18:00.",
+          "interval_hours": "For \"Every few hours\": hours between two tests (the same times every day).",
+          "start_time": "For \"Every few hours\": time of the first test of the day.",
+          "server_id": "Automatic picks the fastest of the nearest servers each time. A fixed server makes the values comparable.",
+          "duration": "Measuring time of download and upload each, plus 2 s warm-up. Longer is more exact but loads the line longer."
+        }
+      }
+    },
+    "error": {
+      "server_list": "The server list of Speedtest.net is not available right now – only \"Automatic\" and the saved server can be chosen.",
+      "invalid_time": "Please enter a time like 03:30.",
+      "invalid_times": "Please enter one or more times like 03:30, 18:00.",
+      "unknown_server": "This server is no longer in the list."
+    }
+  },
+  "selector": {
+    "schedule_mode": {
+      "options": {
+        "off": "Off",
+        "interval": "Every few hours",
+        "times": "At fixed times"
+      }
+    },
+    "server_id": {
+      "options": {
+        "auto": "Automatic"
+      }
+    }
+  },
+  "entity": {
+    "button": {
+      "test_all": {
+        "name": "Test complete"
+      },
+      "test_ping": {
+        "name": "Test Ping"
+      },
+      "test_download": {
+        "name": "Test Download"
+      },
+      "test_upload": {
+        "name": "Test Upload"
+      }
+    },
+    "sensor": {
+      "ping": {
+        "name": "Ping",
+        "state_attributes": {
+          "server_id": {
+            "name": "Server ID"
+          },
+          "server_name": {
+            "name": "Server location"
+          },
+          "server_country": {
+            "name": "Server country"
+          },
+          "server_sponsor": {
+            "name": "Server operator"
+          }
+        }
+      },
+      "download": {
+        "name": "Download",
+        "state_attributes": {
+          "server_id": {
+            "name": "Server ID"
+          },
+          "server_name": {
+            "name": "Server location"
+          },
+          "server_country": {
+            "name": "Server country"
+          },
+          "server_sponsor": {
+            "name": "Server operator"
+          }
+        }
+      },
+      "upload": {
+        "name": "Upload",
+        "state_attributes": {
+          "server_id": {
+            "name": "Server ID"
+          },
+          "server_name": {
+            "name": "Server location"
+          },
+          "server_country": {
+            "name": "Server country"
+          },
+          "server_sponsor": {
+            "name": "Server operator"
+          }
+        }
+      },
+      "jitter": {
+        "name": "Jitter",
+        "state_attributes": {
+          "server_id": {
+            "name": "Server ID"
+          },
+          "server_name": {
+            "name": "Server location"
+          },
+          "server_country": {
+            "name": "Server country"
+          },
+          "server_sponsor": {
+            "name": "Server operator"
+          }
+        }
+      },
+      "last_test": {
+        "name": "Last test"
+      },
+      "test_started": {
+        "name": "Test started"
+      }
+    },
+    "binary_sensor": {
+      "running": {
+        "name": "Test running",
+        "state_attributes": {
+          "test": {
+            "name": "Test",
+            "state": {
+              "all": "Complete",
+              "ping": "Ping",
+              "download": "Download",
+              "upload": "Upload"
+            }
+          },
+          "phase": {
+            "name": "Phase",
+            "state": {
+              "server": "Choosing server",
+              "ping": "Ping",
+              "download": "Download",
+              "upload": "Upload"
+            }
+          },
+          "last_error_time": {
+            "name": "Last error"
+          },
+          "last_error_test": {
+            "name": "Test of the last error",
+            "state": {
+              "all": "Complete",
+              "ping": "Ping",
+              "download": "Download",
+              "upload": "Upload"
+            }
+          },
+          "last_error": {
+            "name": "Reason of the last error",
+            "state": {
+              "server_list": "Server list not available",
+              "unreachable": "Server not reachable",
+              "transfer": "Transfer failed",
+              "unknown": "Unknown error"
+            }
+          },
+          "last_error_message": {
+            "name": "Details of the last error"
+          }
+        }
+      }
+    },
+    "switch": {
+      "schedule_active": {
+        "name": "Schedule active",
+        "state_attributes": {
+          "times": {
+            "name": "Times"
+          }
+        }
+      }
+    }
+  }
+}

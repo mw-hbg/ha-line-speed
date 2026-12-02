@@ -1,0 +1,33 @@
+name: Live check
+
+# Started by hand (Actions → Live check → Run workflow): one real test from a
+# GitHub runner against the public Speedtest.net servers. It shows that the
+# server list and the endpoints still work – the values say nothing about your
+# own line. Never runs on its own.
+on:
+  workflow_dispatch:
+    inputs:
+      duration:
+        description: "Seconds per direction"
+        required: true
+        default: "8"
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Install aiohttp
+        run: pip install aiohttp
+      - name: Run one complete test
+        env:
+          DURATION: ${{ inputs.duration }}
+        run: python3 tests/live_check.py "$DURATION"

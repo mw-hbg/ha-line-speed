@@ -1,0 +1,207 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Line Speed",
+        "description": "Misst Ping, Download und Upload deiner Internetverbindung gegen Speedtest.net-Server. Den Zeitplan stellst du nach dem Hinzufügen unter „Konfigurieren“ ein."
+      }
+    },
+    "abort": {
+      "already_configured": "Line Speed ist bereits eingerichtet."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Optionen von Line Speed",
+        "data": {
+          "schedule_mode": "Automatische Tests",
+          "times": "Uhrzeiten",
+          "interval_hours": "Intervall",
+          "start_time": "Startzeit",
+          "server_id": "Testserver",
+          "duration": "Dauer je Richtung"
+        },
+        "data_description": {
+          "schedule_mode": "Aus, alle paar Stunden oder zu festen Uhrzeiten. Manuelle Tests über die Buttons gehen immer.",
+          "times": "Für „Zu festen Uhrzeiten“: eine oder mehrere Uhrzeiten, z. B. 03:30, 18:00.",
+          "interval_hours": "Für „Alle paar Stunden“: Stunden zwischen zwei Tests (jeden Tag dieselben Uhrzeiten).",
+          "start_time": "Für „Alle paar Stunden“: Uhrzeit des ersten Tests am Tag.",
+          "server_id": "Automatisch nimmt jedes Mal den schnellsten der nächsten Server. Ein fester Server macht die Werte vergleichbar.",
+          "duration": "Messzeit für Download und Upload jeweils, plus 2 s Anlauf. Länger ist genauer, belastet die Leitung aber länger."
+        }
+      }
+    },
+    "error": {
+      "server_list": "Die Serverliste von Speedtest.net ist gerade nicht erreichbar – wählbar sind nur „Automatisch“ und der gespeicherte Server.",
+      "invalid_time": "Bitte eine Uhrzeit wie 03:30 eingeben.",
+      "invalid_times": "Bitte eine oder mehrere Uhrzeiten wie 03:30, 18:00 eingeben.",
+      "unknown_server": "Dieser Server ist nicht mehr in der Liste."
+    }
+  },
+  "selector": {
+    "schedule_mode": {
+      "options": {
+        "off": "Aus",
+        "interval": "Alle paar Stunden",
+        "times": "Zu festen Uhrzeiten"
+      }
+    },
+    "server_id": {
+      "options": {
+        "auto": "Automatisch"
+      }
+    }
+  },
+  "entity": {
+    "button": {
+      "test_all": {
+        "name": "Test komplett"
+      },
+      "test_ping": {
+        "name": "Test Ping"
+      },
+      "test_download": {
+        "name": "Test Download"
+      },
+      "test_upload": {
+        "name": "Test Upload"
+      }
+    },
+    "sensor": {
+      "ping": {
+        "name": "Ping",
+        "state_attributes": {
+          "server_id": {
+            "name": "Server-ID"
+          },
+          "server_name": {
+            "name": "Serverort"
+          },
+          "server_country": {
+            "name": "Serverland"
+          },
+          "server_sponsor": {
+            "name": "Serverbetreiber"
+          }
+        }
+      },
+      "download": {
+        "name": "Download",
+        "state_attributes": {
+          "server_id": {
+            "name": "Server-ID"
+          },
+          "server_name": {
+            "name": "Serverort"
+          },
+          "server_country": {
+            "name": "Serverland"
+          },
+          "server_sponsor": {
+            "name": "Serverbetreiber"
+          }
+        }
+      },
+      "upload": {
+        "name": "Upload",
+        "state_attributes": {
+          "server_id": {
+            "name": "Server-ID"
+          },
+          "server_name": {
+            "name": "Serverort"
+          },
+          "server_country": {
+            "name": "Serverland"
+          },
+          "server_sponsor": {
+            "name": "Serverbetreiber"
+          }
+        }
+      },
+      "jitter": {
+        "name": "Jitter",
+        "state_attributes": {
+          "server_id": {
+            "name": "Server-ID"
+          },
+          "server_name": {
+            "name": "Serverort"
+          },
+          "server_country": {
+            "name": "Serverland"
+          },
+          "server_sponsor": {
+            "name": "Serverbetreiber"
+          }
+        }
+      },
+      "last_test": {
+        "name": "Letzter Test"
+      },
+      "test_started": {
+        "name": "Test gestartet"
+      }
+    },
+    "binary_sensor": {
+      "running": {
+        "name": "Test läuft",
+        "state_attributes": {
+          "test": {
+            "name": "Test",
+            "state": {
+              "all": "Komplett",
+              "ping": "Ping",
+              "download": "Download",
+              "upload": "Upload"
+            }
+          },
+          "phase": {
+            "name": "Phase",
+            "state": {
+              "server": "Server wird gewählt",
+              "ping": "Ping",
+              "download": "Download",
+              "upload": "Upload"
+            }
+          },
+          "last_error_time": {
+            "name": "Letzter Fehler"
+          },
+          "last_error_test": {
+            "name": "Test des letzten Fehlers",
+            "state": {
+              "all": "Komplett",
+              "ping": "Ping",
+              "download": "Download",
+              "upload": "Upload"
+            }
+          },
+          "last_error": {
+            "name": "Grund des letzten Fehlers",
+            "state": {
+              "server_list": "Serverliste nicht erreichbar",
+              "unreachable": "Server nicht erreichbar",
+              "transfer": "Übertragung fehlgeschlagen",
+              "unknown": "Unbekannter Fehler"
+            }
+          },
+          "last_error_message": {
+            "name": "Details des letzten Fehlers"
+          }
+        }
+      }
+    },
+    "switch": {
+      "schedule_active": {
+        "name": "Zeitplan aktiv",
+        "state_attributes": {
+          "times": {
+            "name": "Uhrzeiten"
+          }
+        }
+      }
+    }
+  }
+}
